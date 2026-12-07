@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · DesignFlow</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Design<span>Flow</span></a>
+    <% if (locals.user) { %>
+      <nav>
+        <a href="/dashboard">Dashboard</a>
+        <span class="muted">Signed in as <strong><%= user.username %></strong></span>
+        <form method="post" action="/logout" class="inline">
+          <button class="btn btn-ghost" type="submit">Log out</button>
+        </form>
+      </nav>
+    <% } %>
+  </header>
+  <main class="container">
+    <% if (locals.flash) { %>
+      <div class="alert alert-<%= flash.type %>"><%= flash.text %></div>
+    <% } %>

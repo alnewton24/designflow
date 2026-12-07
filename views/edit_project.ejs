@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+<p><a href="/projects/<%= project.id %>">&larr; Back to project</a></p>
+<section class="card narrow">
+  <h1>Edit project</h1>
+  <form method="post" action="/projects/<%= project.id %>/edit" class="stack">
+    <label>Project name
+      <input name="name" required maxlength="100" value="<%= project.name %>">
+    </label>
+    <label>Description
+      <textarea name="description" rows="4" maxlength="2000"><%= project.description || '' %></textarea>
+    </label>
+    <label>Deadline
+      <input name="deadline" type="date" value="<%= project.deadline || '' %>">
+    </label>
+    <button class="btn" type="submit">Save changes</button>
+  </form>
+</section>
+
+<section class="card narrow danger-zone">
+  <h2>Delete project</h2>
+  <p class="muted">This permanently deletes the project and all of its ideas, links, tasks and file records.
+    Download a backup first if you might need it.</p>
+  <form method="post" action="/projects/<%= project.id %>/delete"
+        onsubmit="return confirm('Delete this project and everything in it?');">
+    <button class="btn btn-danger" type="submit">Delete project</button>
+  </form>
+</section>
+<%- include('partials/footer') %>

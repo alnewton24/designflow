@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<p><a href="/projects/<%= project.id %>?tab=ideas">&larr; Back to <%= project.name %></a></p>
+<section class="card narrow">
+  <h1>Edit idea</h1>
+  <form method="post" action="/projects/<%= project.id %>/ideas/<%= idea.id %>/edit" class="stack">
+    <label>Title
+      <input name="title" required maxlength="150" value="<%= idea.title %>">
+    </label>
+    <label>Group / category
+      <input name="category" maxlength="50" value="<%= idea.category %>">
+    </label>
+    <label>Notes
+      <textarea name="notes" rows="6" maxlength="5000"><%= idea.notes || '' %></textarea>
+    </label>
+    <button class="btn" type="submit">Save idea</button>
+  </form>
+</section>
+<%- include('partials/footer') %>

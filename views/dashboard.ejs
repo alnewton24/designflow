@@ -1,0 +1,48 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <div>
+    <h1>Your projects</h1>
+    <p class="muted">Start with an idea. Every project keeps its ideas, mind map, tasks and files together.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>New project</h2>
+    <form method="post" action="/projects" class="stack">
+      <label>Project name
+        <input name="name" required maxlength="100" placeholder="e.g. Coffee shop rebrand">
+      </label>
+      <label>Description <span class="muted">(optional)</span>
+        <textarea name="description" rows="3" maxlength="2000" placeholder="What is this project about?"></textarea>
+      </label>
+      <label>Deadline <span class="muted">(optional)</span>
+        <input name="deadline" type="date">
+      </label>
+      <button class="btn" type="submit">Create project</button>
+    </form>
+  </section>
+
+  <section>
+    <% if (projects.length === 0) { %>
+      <div class="card empty">
+        <h2>No projects yet</h2>
+        <p class="muted">Create your first project to start collecting ideas.</p>
+      </div>
+    <% } %>
+    <% projects.forEach(function (p) {
+         var pct = p.task_count ? Math.round(p.done_count / p.task_count * 100) : 0; %>
+      <a class="card project-card" href="/projects/<%= p.id %>">
+        <h3><%= p.name %></h3>
+        <% if (p.description) { %><p class="muted clamp"><%= p.description %></p><% } %>
+        <div class="meta">
+          <span><%= p.idea_count %> ideas</span>
+          <span><%= p.done_count %>/<%= p.task_count %> tasks done</span>
+          <% if (p.deadline) { %><span>Due <%= p.deadline %></span><% } %>
+        </div>
+        <div class="progress"><div class="progress-bar" style="width: <%= pct %>%"></div></div>
+      </a>
+    <% }) %>
+  </section>
+</div>
+<%- include('partials/footer') %>

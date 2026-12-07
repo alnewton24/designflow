@@ -1,0 +1,203 @@
+<%- include('partials/header') %>
+<p><a href="/dashboard">&larr; All projects</a></p>
+
+<div class="page-head">
+  <div>
+    <h1><%= project.name %></h1>
+    <% if (project.description) { %><p class="muted"><%= project.description %></p><% } %>
+    <div class="meta">
+      <span><%= ideas.length %> ideas</span>
+      <span><%= done %>/<%= tasks.length %> tasks done</span>
+      <% if (project.deadline) { %><span>Due <%= project.deadline %></span><% } %>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="/projects/<%= project.id %>/export">Download backup</a>
+    <a class="btn btn-ghost" href="/projects/<%= project.id %>/edit">Edit project</a>
+  </div>
+</div>
+
+<div class="progress big" title="<%= progress %>% complete">
+  <div class="progress-bar" style="width: <%= progress %>%"></div>
+</div>
+<p class="muted small"><%= progress %>% of tasks complete</p>
+
+<nav class="tabs">
+  <% [['ideas', 'Ideas'], ['mindmap', 'Mind map'], ['tasks', 'Tasks & progress'], ['files', 'Files']].forEach(function (t) { %>
+    <a class="tab <%= tab === t[0] ? 'active' : '' %>" href="/projects/<%= project.id %>?tab=<%= t[0] %>"><%= t[1] %></a>
+  <% }) %>
+</nav>
+
+<% if (tab === 'ideas') { %>
+  <div class="grid-2">
+    <section class="card">
+      <h2>Add an idea</h2>
+      <form method="post" action="/projects/<%= project.id %>/ideas" class="stack">
+        <label>Title
+          <input name="title" required maxlength="150" placeholder="e.g. Warm earthy color palette">
+        </label>
+        <label>Group / category
+          <input name="category" maxlength="50" list="categories" placeholder="General">
+          <datalist id="categories">
+            <% Object.keys(groups).forEach(function (c) { %><option value="<%= c %>"><% }) %>
+          </datalist>
+        </label>
+        <label>Notes <span class="muted">(optional)</span>
+          <textarea name="notes" rows="4" maxlength="5000" placeholder="Keywords, references, thoughts..."></textarea>
+        </label>
+        <button class="btn" type="submit">Add idea</button>
+      </form>
+    </section>
+
+    <section>
+      <% if (ideas.length === 0) { %>
+        <div class="card empty"><h2>No ideas yet</h2><p class="muted">Add your first idea. Group related ideas with the same category.</p></div>
+      <% } %>
+      <% Object.keys(groups).forEach(function (category) { %>
+        <div class="group">
+          <h3 class="group-title"><%= category %> <span class="muted">(<%= groups[category].length %>)</span></h3>
+          <% groups[category].forEach(function (idea) { %>
+            <div class="card idea">
+              <div class="idea-head">
+                <strong><%= idea.title %></strong>
+                <div class="row-actions">
+                  <a href="/projects/<%= project.id %>/ideas/<%= idea.id %>/edit">Edit</a>
+                  <form method="post" action="/projects/<%= project.id %>/ideas/<%= idea.id %>/delete" class="inline"
+                        onsubmit="return confirm('Delete this idea?');">
+                    <button class="link-btn" type="submit">Delete</button>
+                  </form>
+                </div>
+              </div>
+              <% if (idea.notes) { %><p class="notes"><%= idea.notes %></p><% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% }) %>
+    </section>
+  </div>
+<% } %>
+
+<% if (tab === 'mindmap') { %>
+  <section class="card">
+    <div class="map-toolbar">
+      <button id="connect-btn" class="btn btn-ghost" type="button">Connect ideas</button>
+      <span id="map-status" class="muted">Drag ideas to arrange them. Click "Connect ideas", then click two ideas to link them. Click a line to remove it.</span>
+    </div>
+    <% if (ideas.length === 0) { %>
+      <p class="muted">Add some ideas in the Ideas tab first. They will appear here as bubbles.</p>
+    <% } %>
+    <svg id="mindmap" viewBox="0 0 1000 600" role="img" aria-label="Mind map of project ideas"></svg>
+  </section>
+  <script id="mindmap-data" type="application/json"><%- mapJson %></script>
+  <script src="/mindmap.js"></script>
+<% } %>
+
+<% if (tab === 'tasks') { %>
+  <div class="grid-2">
+    <section class="card">
+      <h2>Add a task</h2>
+      <form method="post" action="/projects/<%= project.id %>/tasks" class="stack">
+        <label>Task
+          <input name="title" required maxlength="150" placeholder="e.g. Sketch three logo concepts">
+        </label>
+        <label>From idea <span class="muted">(optional)</span>
+          <select name="idea_id">
+            <option value="">None</option>
+            <% ideas.forEach(function (idea) { %><option value="<%= idea.id %>"><%= idea.title %></option><% }) %>
+          </select>
+        </label>
+        <label>Due date <span class="muted">(optional)</span>
+          <input name="due_date" type="date">
+        </label>
+        <button class="btn" type="submit">Add task</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Steps</h2>
+      <% if (tasks.length === 0) { %><p class="muted">No tasks yet. Turn your ideas into steps you can follow.</p><% } %>
+      <table class="table">
+        <% tasks.forEach(function (t) { %>
+          <tr class="status-<%= t.status %>">
+            <td>
+              <strong><%= t.title %></strong>
+              <div class="muted small">
+                <% if (t.idea_title) { %>From idea: <%= t.idea_title %><% } %>
+                <% if (t.due_date) { %> · Due <%= t.due_date %><% } %>
+              </div>
+            </td>
+            <td>
+              <form method="post" action="/projects/<%= project.id %>/tasks/<%= t.id %>/status" class="inline">
+                <select name="status" onchange="this.form.submit()" aria-label="Task status">
+                  <option value="todo" <%= t.status === 'todo' ? 'selected' : '' %>>To do</option>
+                  <option value="in_progress" <%= t.status === 'in_progress' ? 'selected' : '' %>>In progress</option>
+                  <option value="done" <%= t.status === 'done' ? 'selected' : '' %>>Done</option>
+                </select>
+                <noscript><button class="btn btn-ghost" type="submit">Save</button></noscript>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="/projects/<%= project.id %>/tasks/<%= t.id %>/delete" class="inline"
+                    onsubmit="return confirm('Delete this task?');">
+                <button class="link-btn" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </table>
+    </section>
+  </div>
+<% } %>
+
+<% if (tab === 'files') { %>
+  <div class="grid-2">
+    <section class="card">
+      <h2>Add a file record</h2>
+      <p class="muted small">DesignFlow stores where your files are, not the files themselves.
+        Keep working in Photoshop or Illustrator; use this to find things fast.</p>
+      <form method="post" action="/projects/<%= project.id %>/files" class="stack">
+        <label>File name
+          <input name="file_name" required maxlength="255" placeholder="logo_v3.ai">
+        </label>
+        <label>Type <span class="muted">(optional)</span>
+          <input name="file_type" maxlength="50" list="filetypes" placeholder="Illustrator">
+          <datalist id="filetypes">
+            <option value="Illustrator"><option value="Photoshop"><option value="InDesign">
+            <option value="Procreate"><option value="PDF"><option value="Image"><option value="Reference">
+          </datalist>
+        </label>
+        <label>Location or link <span class="muted">(optional)</span>
+          <input name="location" maxlength="500" placeholder="Documents/Clients/CoffeeShop/ or a cloud link">
+        </label>
+        <label>Notes <span class="muted">(optional)</span>
+          <textarea name="notes" rows="2" maxlength="1000"></textarea>
+        </label>
+        <button class="btn" type="submit">Add file</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Project files</h2>
+      <% if (files.length === 0) { %><p class="muted">No files recorded yet.</p><% } %>
+      <table class="table">
+        <% files.forEach(function (f) { %>
+          <tr>
+            <td>
+              <strong><%= f.file_name %></strong>
+              <% if (f.file_type) { %><span class="tag"><%= f.file_type %></span><% } %>
+              <% if (f.location) { %><div class="muted small break"><%= f.location %></div><% } %>
+              <% if (f.notes) { %><div class="small"><%= f.notes %></div><% } %>
+            </td>
+            <td>
+              <form method="post" action="/projects/<%= project.id %>/files/<%= f.id %>/delete" class="inline"
+                    onsubmit="return confirm('Remove this file record?');">
+                <button class="link-btn" type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </table>
+    </section>
+  </div>
+<% } %>
+<%- include('partials/footer') %>
