@@ -12,6 +12,10 @@ const pool = mysql.createPool({
   uri: url,
   dateStrings: true,     // return DATE columns as 'YYYY-MM-DD' text instead of JS Date objects
   connectionLimit: 5,
+  // Railway's MySQL uses caching_sha2_password logins over its private network without TLS.
+  // This lets the driver fetch the server's public key to encrypt the password.
+  // Acceptable here because MYSQL_URL points to Railway's internal network, not the internet.
+  allowPublicKeyRetrieval: true,
 });
 
 // Each table is created only if it does not exist yet, so this is safe to run on every start.
